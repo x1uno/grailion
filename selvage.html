@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Selvage · the fashion name game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,600;1,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceef6;--ink:#1c2757;--card:#fbfbfe;--thread:#c98a0a;--muted:#5d6692;
+  --t-c:#8a90ad;--t-u:#c98a0a;--t-r:#d9544d;--t-x:#7a3fd1;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1634;--ink:#eef0fa;--card:#18214a;--thread:#e8b54a;--muted:#9aa3d0;--t-c:#a2a8c6;--t-u:#e8b54a;--t-r:#ff7a70;--t-x:#b88cff;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1634;--ink:#eef0fa;--card:#18214a;--thread:#e8b54a;--muted:#9aa3d0;--t-c:#a2a8c6;--t-u:#e8b54a;--t-r:#ff7a70;--t-x:#b88cff;color-scheme:dark}
+html{height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 20px 48px}
+h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:600;font-style:italic;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(3.4rem,17vw,5rem);line-height:.95}
+h2{font-size:1.9rem;line-height:1.15}
+.stitch{border:2px dashed var(--thread);border-radius:14px;background:var(--card);padding:22px}
+.muted{color:var(--muted)}
+p{margin:0 0 14px}
+button{font:600 1rem "Instrument Sans",system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:13px 26px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--thread);outline-offset:3px}
+input{width:100%;font:400 1.25rem "Instrument Sans",system-ui,sans-serif;padding:14px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);margin:6px 0 16px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--thread);width:100%}
+.q{margin-bottom:6px}
+.tag{display:inline-block;border:2px solid currentColor;border-radius:8px;padding:2px 12px;font-weight:600;margin-bottom:10px}
+.t-c{color:var(--t-c)}.t-u{color:var(--t-u)}.t-r{color:var(--t-r)}.t-x{color:var(--t-x)}
+.grid{font-size:2rem;letter-spacing:.15em;margin:8px 0 14px}
+.big{font:italic 600 4rem/1 "Bodoni Moda",Georgia,serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+textarea{width:100%;margin-top:12px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:8px;padding:8px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const T={c:{n:"Common",p:10,e:"⬜"},u:{n:"Uncommon",p:30,e:"🟨"},r:{n:"Rare",p:60,e:"🟧"},x:{n:"One in a million",p:100,e:"🟪"}};
+const SECONDS=25;
+/* Prototype answer data: answer|aliases (comma separated)|tier (c/u/r/x). Tiers are hand-seeded guesses. */
+const ROUNDS=[
+{q:"Name a fashion house",d:`Gucci||c
+Chanel||c
+Louis Vuitton|lv,vuitton|c
+Prada||c
+Dior|christian dior|c
+Versace||c
+Hermès|hermes|c
+Balenciaga||u
+Givenchy||u
+Saint Laurent|ysl,yves saint laurent|u
+Valentino||u
+Fendi||u
+Burberry||u
+Alexander McQueen|mcqueen|u
+Celine||u
+Balmain||u
+Bottega Veneta|bottega|u
+Miu Miu||u
+Loewe||u
+Carolina Herrera|herrera|u
+Schiaparelli|schiap|r
+Mugler|thierry mugler|r
+Rick Owens||r
+Maison Margiela|margiela|r
+Comme des Garçons|cdg|r
+Jacquemus||r
+Lanvin||r
+Paco Rabanne|rabanne|r
+Halston||r
+Vionnet||x
+Ann Demeulemeester||x
+Rodarte||x
+Paul Poiret|poiret|x
+Madame Grès|gres|x`},
+{q:"Name a type of fabric",d:`Cotton||c
+Silk||c
+Wool||c
+Denim||c
+Leather||c
+Linen||c
+Polyester||c
+Nylon||c
+Velvet||u
+Satin||u
+Cashmere||u
+Lace||u
+Tweed||u
+Corduroy||u
+Chiffon||u
+Flannel||u
+Crepe||u
+Poplin||u
+Twill||u
+Spandex|lycra,elastane|u
+Fleece||u
+Jersey||u
+Tulle||r
+Organza||r
+Bouclé|boucle|r
+Charmeuse||r
+Taffeta||r
+Gabardine||r
+Seersucker||r
+Jacquard||r
+Georgette||r
+Brocade||r
+Mohair||r
+Chambray||r
+Lamé|lame|r
+Dupioni||x
+Cupro||x
+Faille||x
+Shantung||x`},
+{q:"Name a fashion aesthetic or subgenre",d:`Y2K||c
+Streetwear||c
+Preppy||c
+Boho|bohemian|c
+Goth|gothic|c
+Grunge||c
+Punk||c
+Athleisure||u
+Gorpcore||u
+Cottagecore||u
+Dark Academia||u
+Old Money|quiet luxury|u
+Avant-garde|avant garde|u
+Minimalism|minimalist|u
+Harajuku||u
+Balletcore||r
+Coquette||r
+Normcore||r
+Techwear||r
+Mob Wife||r
+Blokecore||r
+Kidcore||r
+Dopamine Dressing||r
+Fairycore||r
+Barbiecore||r
+Indie Sleaze||r
+Light Academia||r
+Mermaidcore||r
+Gothic Lolita|lolita|r
+Visual Kei||x
+Warcore||x
+Weirdcore||x`},
+{q:"Name a fashion week city",d:`Paris||c
+Milan||c
+New York|nyc,new york city|c
+London||c
+Tokyo||u
+Copenhagen||u
+Berlin||u
+Sydney||u
+Shanghai||u
+São Paulo|sao paulo|u
+Seoul||r
+Lagos||r
+Mexico City||r
+Stockholm||r
+Madrid||r
+Dubai||r
+Mumbai||r
+Istanbul||r
+Amsterdam||r
+Lisbon||r
+Bogotá|bogota|r
+Kyiv|kiev|r
+Tbilisi||x
+Helsinki||x
+Accra||x
+Dakar||x
+Reykjavik||x`},
+{q:"Name a Japanese designer or label",d:`Uniqlo||c
+Issey Miyake|miyake|u
+Yohji Yamamoto|yamamoto|u
+Kenzo||u
+Muji||u
+BAPE|a bathing ape|u
+Onitsuka Tiger|onitsuka|u
+Rei Kawakubo|kawakubo|r
+Undercover|jun takahashi|r
+Sacai|chitose abe|r
+Junya Watanabe|watanabe|r
+Hanae Mori||r
+Visvim||r
+Neighborhood||r
+Human Made||r
+Kapital||r
+Needles||r
+Kansai Yamamoto||x
+Anrealage||x
+Toga||x
+Mihara Yasuhiro|mihara|x
+Mastermind Japan|mastermind|x`}
+];
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g,"").replace(/^the /,"").replace(/\s+/g," ").trim()}
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+ROUNDS.forEach(r=>{r.items=r.d.trim().split("\n").map(l=>{const [a,al,t]=l.split("|");return{name:a,t,keys:[a,...(al?al.split(","):[])].map(norm)}})});
+function match(r,input){
+  const n=norm(input);if(!n)return null;
+  for(const it of r.items)if(it.keys.includes(n))return it;
+  let best=null,bd=9;
+  for(const it of r.items)for(const k of it.keys){
+    const lim=k.length<=4?0:k.length<=8?1:2,d=lev(n,k);
+    if(d<=lim&&d<bd){bd=d;best=it}
+  }
+  return best;
+}
+const app=document.getElementById("app");
+let i=0,score=0,res=[],timer=null,t0=0;
+function best(){try{return +localStorage.getItem("selvage-best")||0}catch(e){return 0}}
+function saveBest(s){try{if(s>best())localStorage.setItem("selvage-best",s)}catch(e){}}
+function start(){i=0;score=0;res=[];ask()}
+function home(){
+  app.innerHTML=`<h1>Selvage</h1>
+  <p class="muted" style="margin-top:10px">The fashion name game. Five prompts, ${SECONDS} seconds each. Obvious answers earn the least; deep cuts earn the most.</p>
+  <div class="stitch pop">
+    <p><b>How scoring works</b></p>
+    <p class="muted">Common ${T.c.p} · Uncommon ${T.u.p} · Rare ${T.r.p} · One in a million ${T.x.p}. Answers not in the database score 0.</p>
+    <div class="row"><button id="go">Start today’s five</button></div>
+    ${best()?`<p class="muted" style="margin:14px 0 0">Your best: ${best()} / 500</p>`:""}
+  </div>`;
+  document.getElementById("go").onclick=start;
+}
+function ask(){
+  const r=ROUNDS[i];
+  app.innerHTML=`<div class="top"><span class="muted">Prompt ${i+1} of ${ROUNDS.length}</span><b>${score} pts</b></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="stitch pop"><h2 class="q">${r.q}</h2>
+  <label class="muted" for="ans">Type your answer and press Enter</label>
+  <input id="ans" autocomplete="off" autocapitalize="words" spellcheck="false">
+  <div class="row"><button id="sub">Lock it in</button></div></div>`;
+  const inp=document.getElementById("ans"),fill=document.getElementById("fill");
+  inp.focus();t0=Date.now();clearInterval(timer);
+  timer=setInterval(()=>{
+    const left=SECONDS*1000-(Date.now()-t0);
+    fill.style.width=Math.max(0,left/SECONDS/10)+"%";
+    if(left<=0)submit("")
+  },100);
+  document.getElementById("sub").onclick=()=>submit(inp.value);
+  inp.onkeydown=e=>{if(e.key==="Enter")submit(inp.value)};
+}
+function submit(v){
+  clearInterval(timer);
+  const r=ROUNDS[i],it=match(r,v),rare=r.items.filter(x=>x.t==="x"),hint=rare[Math.floor(Math.random()*rare.length)].name;
+  const pts=it?T[it.t].p:0;score+=pts;res.push(it?it.t:"m");
+  const last=i===ROUNDS.length-1;
+  app.innerHTML=`<div class="top"><span class="muted">Prompt ${i+1} of ${ROUNDS.length}</span><b>${score} pts</b></div>
+  <div class="stitch pop"><p class="muted" style="margin-bottom:4px">${r.q}</p>
+  ${it?`<h2>${esc(it.name)}</h2><span class="tag t-${it.t}">${T[it.t].n} · +${pts}</span>`
+      :`<h2>${v.trim()?esc(v.trim()):"Out of time"}</h2><span class="tag muted">No match · +0</span>
+        <p class="muted">${v.trim()?"That answer isn’t in the prototype’s database yet. A full version would log it for review.":"The clock ran out."}</p>`}
+  <p class="muted">A one-in-a-million answer here: ${esc(hint)}</p>
+  <div class="row"><button id="next">${last?"See results":"Next prompt"}</button></div></div>`;
+  const nx=document.getElementById("next");nx.focus();
+  nx.onclick=()=>{if(last)end();else{i++;ask()}};
+}
+function end(){
+  saveBest(score);
+  const grid=res.map(t=>t==="m"?"⬛":T[t].e).join("");
+  const text=`Selvage · ${score}/500\n${grid}`;
+  app.innerHTML=`<h1>${score}</h1><p class="muted" style="margin-top:6px">out of 500</p>
+  <div class="stitch pop"><div class="grid" aria-label="Your results">${grid}</div>
+  <div class="row"><button id="cp">Copy share card</button><button class="ghost" id="again">Play again</button></div>
+  <p class="muted" id="msg" style="margin:12px 0 0"></p></div>`;
+  document.getElementById("again").onclick=start;
+  document.getElementById("cp").onclick=async()=>{
+    const m=document.getElementById("msg");
+    try{await navigator.clipboard.writeText(text);m.textContent="Copied. Paste it anywhere."}
+    catch(e){m.textContent="Couldn’t copy automatically. Select and copy this:";
+      const ta=document.createElement("textarea");ta.value=text;ta.rows=2;m.after(ta);ta.select()}
+  };
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+home();
+</script>
+</body>
+</html>
