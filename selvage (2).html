@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graillion · the fashion name game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,600;1,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceef6;--ink:#1c2757;--card:#fbfbfe;--thread:#c98a0a;--muted:#5d6692;
+  --t-c:#7d8294;--t-u:#1f9d55;--t-r:#2563eb;--t-x:#7a3fd1;--t-g:#c99700;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1634;--ink:#eef0fa;--card:#18214a;--thread:#e8b54a;--muted:#9aa3d0;--t-c:#a2a8c6;--t-u:#4ade80;--t-r:#60a5fa;--t-x:#b88cff;--t-g:#ffd24a;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1634;--ink:#eef0fa;--card:#18214a;--thread:#e8b54a;--muted:#9aa3d0;--t-c:#a2a8c6;--t-u:#4ade80;--t-r:#60a5fa;--t-x:#b88cff;--t-g:#ffd24a;color-scheme:dark}
+html{height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 20px 48px}
+h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:600;font-style:italic;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(3.4rem,17vw,5rem);line-height:.95}
+h2{font-size:1.9rem;line-height:1.15}
+.stitch{border:2px dashed var(--thread);border-radius:14px;background:var(--card);padding:22px}
+.muted{color:var(--muted)}
+p{margin:0 0 14px}
+button{font:600 1rem "Instrument Sans",system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:13px 26px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--thread);outline-offset:3px}
+input{width:100%;font:400 1.25rem "Instrument Sans",system-ui,sans-serif;padding:14px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);margin:6px 0 16px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--thread);width:100%}
+.q{margin-bottom:6px}
+.tag{display:inline-block;border:2px solid currentColor;border-radius:8px;padding:2px 12px;font-weight:600;margin-bottom:10px}
+.t-c{color:var(--t-c)}.t-u{color:var(--t-u)}.t-r{color:var(--t-r)}.t-x{color:var(--t-x)}.t-g{color:var(--t-g)}
+.grid{font-size:2rem;letter-spacing:.15em;margin:8px 0 14px}
+.big{font:italic 600 4rem/1 "Bodoni Moda",Georgia,serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+textarea{width:100%;margin-top:12px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:8px;padding:8px}
+.ladder{display:grid;gap:8px;margin:16px 0}
+.rung{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 40%,transparent);opacity:.55}
+.rung span{color:var(--ink)}
+.rung.on{opacity:1;border-color:currentColor;background:color-mix(in srgb,currentColor 22%,transparent);font-weight:600}
+.dive{position:relative;height:300px;border-radius:12px;overflow:hidden;margin:16px 0;background:linear-gradient(#7fb7e6,#1c3f7a 45%,#0a1030)}
+.lvl{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35)}
+.lvl span{position:absolute;right:8px;top:0;transform:translateY(-50%);background:rgba(10,16,48,.75);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;white-space:nowrap}
+.lvl.on span{outline:2px solid #fff;font-weight:600}
+.lvl i{display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:6px}
+.shoe{position:absolute;left:50%;top:0;width:84px;transform:translate(-50%,var(--y));animation:dive 1.7s cubic-bezier(.25,.7,.35,1) both}
+@keyframes dive{from{transform:translate(-50%,-90px)}to{transform:translate(-50%,var(--y))}}
+.shoe svg{width:100%;display:block}
+.ov{position:fixed;inset:0;z-index:40;background:linear-gradient(#7fb7e6,#1c3f7a 40%,#0a1030);cursor:pointer;overflow:hidden}
+.oshoe{position:absolute;left:50%;width:min(130px,30vw);transform:translateX(-50%)}
+.oshoe svg{width:100%;display:block}
+.skip{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:100%;text-align:center;color:rgba(255,255,255,.7);font-size:.85rem}
+.flash{position:fixed;inset:0;z-index:50;pointer-events:none;background:currentColor;opacity:0}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}.flash{animation:flash .8s ease-out}@keyframes flash{0%{opacity:.9}100%{opacity:0}}.sway{animation:sway .55s ease-in-out 3 alternate}@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const T={c:{n:"Mainstream",p:10,e:"⬜"},u:{n:"Trendy",p:30,e:"🟩"},r:{n:"Niche",p:60,e:"🟦"},x:{n:"Deep Cut",p:100,e:"🟪"},g:{n:"Holy Grail",p:200,e:"🟨"}};
+const MAX=5*T.g.p;
+const SECONDS=25;
+/* Prototype answer data: answer|aliases (comma separated)|tier (c/u/r/x). Tiers are hand-seeded guesses. */
+const ROUNDS=[
+{q:"Name a fashion house",d:`Gucci||c
+Chanel||c
+Louis Vuitton|lv,vuitton|c
+Prada||c
+Dior|christian dior|c
+Versace||c
+Hermès|hermes|c
+Balenciaga||u
+Givenchy||u
+Saint Laurent|ysl,yves saint laurent|u
+Valentino||u
+Fendi||u
+Burberry||u
+Alexander McQueen|mcqueen|u
+Celine||u
+Balmain||u
+Bottega Veneta|bottega|u
+Miu Miu||u
+Loewe||u
+Carolina Herrera|herrera|u
+Schiaparelli|schiap|r
+Mugler|thierry mugler|r
+Rick Owens||r
+Maison Margiela|margiela|r
+Comme des Garçons|cdg|r
+Jacquemus||r
+Lanvin||r
+Paco Rabanne|rabanne|r
+Halston||r
+Vionnet||g
+Ann Demeulemeester||x
+Rodarte||x
+Paul Poiret|poiret|x
+Madame Grès|gres|x
+Jean Patou|patou|g
+Mainbocher||g
+Callot Soeurs|callot|g
+Mariano Fortuny|fortuny|g
+Charles James||g`},
+{q:"Name a type of fabric",d:`Cotton||c
+Silk||c
+Wool||c
+Denim||c
+Leather||c
+Linen||c
+Polyester||c
+Nylon||c
+Velvet||u
+Satin||u
+Cashmere||u
+Lace||u
+Tweed||u
+Corduroy||u
+Chiffon||u
+Flannel||u
+Crepe||u
+Poplin||u
+Twill||u
+Spandex|lycra,elastane|u
+Fleece||u
+Jersey||u
+Tulle||r
+Organza||r
+Bouclé|boucle|r
+Charmeuse||r
+Taffeta||r
+Gabardine||r
+Seersucker||r
+Jacquard||r
+Georgette||r
+Brocade||r
+Mohair||r
+Chambray||r
+Lamé|lame|r
+Dupioni||x
+Cupro||x
+Faille||x
+Shantung||x
+Gazar||g
+Mikado||g
+Zibeline||g
+Barathea||g
+Pongee||g
+Duchesse Satin|duchess satin|g`},
+{q:"Name a fashion aesthetic or subgenre",d:`Y2K||c
+Streetwear||c
+Preppy||c
+Boho|bohemian|c
+Goth|gothic|c
+Grunge||c
+Punk||c
+Athleisure||u
+Gorpcore||u
+Cottagecore||u
+Dark Academia||u
+Old Money|quiet luxury|u
+Avant-garde|avant garde|u
+Minimalism|minimalist|u
+Harajuku||u
+Balletcore||r
+Coquette||r
+Normcore||r
+Techwear||r
+Mob Wife||r
+Blokecore||r
+Kidcore||r
+Dopamine Dressing||r
+Fairycore||r
+Barbiecore||r
+Indie Sleaze||r
+Light Academia||r
+Mermaidcore||r
+Gothic Lolita|lolita|r
+Visual Kei||x
+Warcore||x
+Weirdcore||x
+Mori Kei|mori girl|g
+Lagenlook||g
+Kogal||g
+Dolly Kei||g`},
+{q:"Name a fashion week city",d:`Paris||c
+Milan||c
+New York|nyc,new york city|c
+London||c
+Tokyo||u
+Copenhagen||u
+Berlin||u
+Sydney||u
+Shanghai||u
+São Paulo|sao paulo|u
+Seoul||r
+Lagos||r
+Mexico City||r
+Stockholm||r
+Madrid||r
+Dubai||r
+Mumbai||r
+Istanbul||r
+Amsterdam||r
+Lisbon||r
+Bogotá|bogota|r
+Kyiv|kiev|r
+Tbilisi||x
+Helsinki||x
+Accra||x
+Dakar||x
+Reykjavik||x
+Kuala Lumpur||g
+Lima||g
+Nairobi||g
+Tashkent||g
+Baku||g`},
+{q:"Name a Japanese designer or label",d:`Uniqlo||c
+Issey Miyake|miyake|u
+Yohji Yamamoto|yamamoto|u
+Kenzo||u
+Muji||u
+BAPE|a bathing ape|u
+Onitsuka Tiger|onitsuka|u
+Rei Kawakubo|kawakubo|r
+Undercover|jun takahashi|r
+Sacai|chitose abe|r
+Junya Watanabe|watanabe|r
+Hanae Mori||r
+Visvim||r
+Neighborhood||r
+Human Made||r
+Kapital||r
+Needles||r
+Kansai Yamamoto||x
+Anrealage||x
+Toga||x
+Mihara Yasuhiro|mihara|x
+Mastermind Japan|mastermind|x
+Yoshiki Hishinuma|hishinuma|g
+Tao Kurihara|kurihara|g
+Matohu||g
+Hiroko Koshino|koshino|g
+Tsumori Chisato|chisato|g`}
+];
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g,"").replace(/^the /,"").replace(/\s+/g," ").trim()}
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+ROUNDS.forEach(r=>{r.items=r.d.trim().split("\n").map(l=>{const [a,al,t]=l.split("|");return{name:a,t,keys:[a,...(al?al.split(","):[])].map(norm)}})});
+function match(r,input){
+  const n=norm(input);if(!n)return null;
+  for(const it of r.items)if(it.keys.includes(n))return it;
+  let best=null,bd=9;
+  for(const it of r.items)for(const k of it.keys){
+    const lim=k.length<=4?0:k.length<=8?1:2,d=lev(n,k);
+    if(d<=lim&&d<bd){bd=d;best=it}
+  }
+  return best;
+}
+const app=document.getElementById("app");
+let i=0,score=0,res=[],timer=null,t0=0;
+function best(){try{return +localStorage.getItem("selvage-best")||0}catch(e){return 0}}
+function saveBest(s){try{if(s>best())localStorage.setItem("selvage-best",s)}catch(e){}}
+function start(){i=0;score=0;res=[];ask()}
+function home(){
+  app.innerHTML=`<h1>Graillion</h1>
+  <p class="muted" style="margin-top:10px">The fashion name game. Five prompts, ${SECONDS} seconds each. Obvious answers earn the least; deep cuts earn the most.</p>
+  <div class="stitch pop">
+    <p><b>How scoring works</b></p>
+    <p class="muted">Mainstream ${T.c.p} · Trendy ${T.u.p} · Niche ${T.r.p} · Deep Cut ${T.x.p} · Holy Grail ${T.g.p}. Answers not in the database score 0.</p>
+    <div class="row"><button id="go">Start today’s five</button></div>
+    ${best()?`<p class="muted" style="margin:14px 0 0">Your best: ${best()} / ${MAX}</p>`:""}
+  </div>`;
+  document.getElementById("go").onclick=start;
+}
+function ask(){
+  const r=ROUNDS[i];
+  app.innerHTML=`<div class="top"><span class="muted">Prompt ${i+1} of ${ROUNDS.length}</span><b>${score} pts</b></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="stitch pop"><h2 class="q">${r.q}</h2>
+  <label class="muted" for="ans">Type your answer and press Enter</label>
+  <input id="ans" autocomplete="off" autocapitalize="words" spellcheck="false">
+  <p id="hint" class="muted" role="status" aria-live="polite" style="min-height:1.5em;margin:0 0 12px"></p>
+  <div class="row"><button id="sub">Lock it in</button></div></div>`;
+  const inp=document.getElementById("ans"),fill=document.getElementById("fill");
+  inp.focus();t0=Date.now();clearInterval(timer);
+  timer=setInterval(()=>{
+    const left=SECONDS*1000-(Date.now()-t0);
+    fill.style.width=Math.max(0,left/SECONDS/10)+"%";
+    if(left<=0)submit("")
+  },100);
+  document.getElementById("sub").onclick=()=>tryIt(inp.value);
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!e.repeat)tryIt(inp.value)}};
+}
+const DY=n=>14+17*n;
+function flashIt(t){const f=document.createElement("div");f.className="flash t-"+t;f.setAttribute("aria-hidden","true");document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+function playDive(t){
+  const n=ORDER.indexOf(t),o=document.createElement("div");
+  o.className="ov";o.setAttribute("aria-hidden","true");
+  o.innerHTML=ORDER.map((k,m)=>`<div class="lvl${k===t?" on":""}" style="top:${DY(m)}%"><span><i style="background:var(--t-${k})"></i>${T[k].n} · ${T[k].p}</span></div>`).join("")+`<div class="oshoe" style="top:-20%"><div class="osway">${SHOE[t]}</div></div><div class="skip">Tap to skip</div>`;
+  document.body.appendChild(o);
+  const sh=o.querySelector(".oshoe"),sw=o.querySelector(".osway");
+  let gone=false;
+  const finish=()=>{if(gone)return;gone=true;o.style.transition="opacity .3s";o.style.opacity="0";setTimeout(()=>o.remove(),300)};
+  const t0o=Date.now();o.onclick=()=>{if(Date.now()-t0o>600)finish()};
+  try{
+    const a=sh.animate([{top:"-20%"},{top:(DY(n)-4)+"%"}],{duration:1900,easing:"cubic-bezier(.25,.7,.35,1)",fill:"forwards"});
+    sw.animate([{transform:"rotate(-9deg)"},{transform:"rotate(9deg)"}],{duration:550,iterations:4,direction:"alternate"});
+    a.onfinish=()=>{if(gone)return;flashIt(t);setTimeout(finish,1000)};
+  }catch(e){sh.style.top=(DY(n)-4)+"%";flashIt(t);setTimeout(finish,1800)}
+  return finish;
+}
+function tryIt(v){
+  const inp=document.getElementById("ans"),m=document.getElementById("hint");
+  if(!v.trim()){m.textContent="Type an answer first.";inp.focus();return}
+  if(!match(ROUNDS[i],v)){m.textContent="“"+v.trim()+"” isn’t in our database. Try another answer. The clock is still running.";inp.value="";inp.focus();return}
+  submit(v);
+}
+function submit(v){
+  clearInterval(timer);
+  const r=ROUNDS[i],it=match(r,v),rare=r.items.filter(x=>x.t==="g"),hint=rare[Math.floor(Math.random()*rare.length)].name;
+  const pts=it?T[it.t].p:0;score+=pts;res.push(it?it.t:"m");
+  const last=i===ROUNDS.length-1;
+  app.innerHTML=`<div class="top"><span class="muted">Prompt ${i+1} of ${ROUNDS.length}</span><b>${score} pts</b></div>
+  ${it?dive(it.t):""}
+  <div class="stitch pop" ${it?`style="border-color:var(--t-${it.t})"`:""}><p class="muted" style="margin-bottom:4px">${r.q}</p>
+  ${it?`<h2 class="t-${it.t}">${esc(it.name)}</h2><span class="tag t-${it.t}">${T[it.t].n} · +${pts}</span>`
+      :`<h2>${v.trim()?esc(v.trim()):"Out of time"}</h2><span class="tag muted">No match · +0</span>
+        <p class="muted">${v.trim()?"That answer isn’t in the prototype’s database yet. A full version would log it for review.":"The clock ran out."}</p>`}
+  <p class="muted">A Holy Grail answer here: ${esc(hint)}</p>
+  <div class="row"><button id="next">${last?"See results":"Next prompt"}</button></div></div>`;
+  const nx=document.getElementById("next"),shownAt=Date.now();window.scrollTo(0,0);
+  const fin=it?playDive(it.t):null;
+  nx.onclick=()=>{if(Date.now()-shownAt<700)return;if(fin)fin();if(last)end();else{i++;ask()}};
+}
+function end(){
+  saveBest(score);
+  const grid=res.map(t=>t==="m"?"⬛":T[t].e).join("");
+  const text=`Graillion · ${score}/${MAX}\n${grid}`;
+  app.innerHTML=`<h1>${score}</h1><p class="muted" style="margin-top:6px">out of ${MAX}</p>
+  <div class="stitch pop"><div class="grid" aria-label="Your results">${grid}</div>
+  <div class="row"><button id="cp">Copy share card</button><button class="ghost" id="again">Play again</button></div>
+  <p class="muted" id="msg" style="margin:12px 0 0"></p></div>`;
+  document.getElementById("again").onclick=start;
+  document.getElementById("cp").onclick=async()=>{
+    const m=document.getElementById("msg");
+    try{await navigator.clipboard.writeText(text);m.textContent="Copied. Paste it anywhere."}
+    catch(e){m.textContent="Couldn’t copy automatically. Select and copy this:";
+      const ta=document.createElement("textarea");ta.value=text;ta.rows=2;m.after(ta);ta.select()}
+  };
+}
+const ORDER=["c","u","r","x","g"],Y={c:16,u:70,r:124,x:178,g:232};
+const SHOE={
+c:`<svg viewBox='0 0 100 60' aria-hidden='true'><path d='M10 36C6 26 22 21 40 22L84 29C95 31 96 39 88 44L40 54C22 58 12 52 10 36Z' fill='#1b4fb8'/><path d='M10 30C6 20 22 15 40 16L84 23C95 25 96 33 88 38L40 48C22 52 12 46 10 30Z' fill='#2aa3ec'/><path d='M79 29Q62 6 40 15' fill='none' stroke='#2447c4' stroke-width='4.5' stroke-linecap='round'/><path d='M79 29Q58 31 34 36' fill='none' stroke='#2447c4' stroke-width='4.5' stroke-linecap='round'/><path d='M79 29Q62 7 40 15' fill='none' stroke='#6fb4ff' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/></svg>`,
+u:`<svg viewBox='0 0 100 60' aria-hidden='true'><path d='M6 46h88v5c0 3-2 5-5 5H11c-3 0-5-2-5-5z' fill='#fff' stroke='#8a93a8' stroke-width='2'/><path d='M10 46V30c0-3 3-5 6-4l14 6c6 2 10-2 14-8 4 6 14 10 30 12 8 1 20 4 20 10z' fill='#fff' stroke='#8a93a8' stroke-width='2'/><path d='M40 26l7 5M47 22l7 5M54 24l7 5' stroke='#8a93a8' stroke-width='2' stroke-linecap='round'/></svg>`,
+r:`<svg viewBox='0 0 100 60' aria-hidden='true'><path d='M6 46h88v5c0 3-2 5-5 5H11c-3 0-5-2-5-5z' fill='#fff' stroke='#111' stroke-width='2'/><path d='M10 46V8c0-3 3-4 6-3l16 4 6 14c8 3 20 5 36 13 10 4 20 4 20 10z' fill='#d1232a'/><path d='M10 8c0-3 3-4 6-3l16 4-3 10H10z' fill='#111'/><path d='M60 36c14 6 34 4 34 10H46z' fill='#111'/><path d='M16 38c14-6 28-6 42 0' stroke='#fff' stroke-width='4' fill='none' stroke-linecap='round'/></svg>`,
+x:`<svg viewBox='0 0 100 60' aria-hidden='true'><path d='M6 50c14-2 34-8 50-24l10-10 8 3-2 10c-6 10-18 18-34 24-14 5-26 3-32-3z' fill='#0b0b0f' stroke='#fff' stroke-opacity='.35'/><path d='M72 24l8 2-5 30-4-1z' fill='#0b0b0f' stroke='#fff' stroke-opacity='.35'/><path d='M20 46c14-4 30-12 44-26' stroke='#fff' stroke-opacity='.45' stroke-width='1.5' fill='none'/></svg>`,
+g:`<svg viewBox='0 0 100 60' aria-hidden='true'><g fill='#f6e7f1' stroke='#d6a3c6' stroke-width='.8'><ellipse cx='24' cy='9' rx='3.2' ry='9' transform='rotate(-65 24 9)'/><ellipse cx='30' cy='6' rx='3.2' ry='9' transform='rotate(-35 30 6)'/><ellipse cx='38' cy='4' rx='3.2' ry='9' transform='rotate(-8 38 4)'/><ellipse cx='46' cy='5' rx='3.2' ry='9' transform='rotate(22 46 5)'/><ellipse cx='53' cy='8' rx='3.2' ry='9' transform='rotate(50 53 8)'/></g><path d='M28 12h26v30c0 6 8 8 22 10 10 2 16 4 16 7v1H18c-4 0-6-3-6-6s8-4 16-6z' fill='#0b0b0f'/><rect x='64' y='54' width='8' height='4' fill='#d4af37'/><path d='M30 28h22' stroke='#d4af37' stroke-width='2'/></svg>`};
+function dive(t){
+  return `<div class="dive" role="img" aria-label="Your answer sank to the ${T[t].n} depth">${ORDER.map(k=>`<div class="lvl${k===t?" on":""}" style="top:${Y[k]+26}px"><span><i style="background:var(--t-${k})"></i>${T[k].n} · ${T[k].p}</span></div>`).join("")}<div class="shoe" style="--y:${Y[t]}px"><div class="sway">${SHOE[t]}</div></div></div>`;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+home();
+</script>
+</body>
+</html>
